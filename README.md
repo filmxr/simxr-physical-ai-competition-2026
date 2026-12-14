@@ -2,6 +2,8 @@
 
 **#1 on the public simulation leaderboard on December 14, 2026** · **86.79%** · 182.25 of 210 points, including partial credit.
 
+[Explore the interactive project page](https://simxrtech-physical-ai-competition-2026.static.hf.space/index.html) · [Hugging Face Space](https://huggingface.co/spaces/simxrtech/physical-ai-competition-2026)
+
 [![Watch the Sim XR Physical AI Competition film on YouTube](docs/video.jpg)](https://youtu.be/qfldn28fgSk)
 
 [Watch on YouTube · 4 min 30 sec](https://youtu.be/qfldn28fgSk) · [Read the illustrated technical write-up](docs/index.md) · [Competition leaderboard](https://competition.phail.ai/#leaderboard) · [Replay our submission](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=676bbeae44b93346)
