@@ -42,7 +42,7 @@ The [local mug comparison](results/mug.csv) uses separate test starts. Empty cel
 
 The [rebuild guide](docs/reproduction.md) explains how to verify the 602 controller files, download the [Sim XR FLUX checkpoint](https://huggingface.co/simxrtech/flux-3-action-droid-molmospaces-pick-place-200) and build with the [root Dockerfile](Dockerfile). Start with [routing logic](rc10/standard_router.py), the [mug controller](rc10/mug_router.py) and [camera calibration](runtime/mug/vision.py).
 
-We checked the controller files and model weights against our submitted image. A clean GPU build and independent scored evaluation remain unverified.
+We built `sim-xr-rc10:source` from the root Dockerfile using the standard Docker cache. On an NVIDIA L40S, the policy passed both offline inference checks and completed known candle episode 295 under `strict_v1` in 158 steps with zero arm refusals. MolmoSpaces warned that Objaverse data `20260131` is newer than the benchmark assets. We did not re-evaluate the 86.79% leaderboard score.
 
 ## License
 

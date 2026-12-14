@@ -6,29 +6,56 @@ The [submission](https://competition.phail.ai/replay?board=competition.sim_stage
 
 Run `python3 build/verify.py` from the repository root. It checks all 602 controller files against the merged filesystem recovered from RC10. The runtime directory contains 82 inherited files. The rc10 directory preserves the 520 files from the last Docker layer, including its historical Dockerfile. Build with the **root** Dockerfile.
 
-The Python package pins in requirements.txt cover only the wrist camera example. The container uses its own dependencies.
+For a functional routing check, use a fresh Python 3.12 environment.
+
+```sh
+python3 -m pip install -r requirements.txt scipy==1.15.3
+python3 build/test_router.py
+```
+
+This overlays the two controller directories in a temporary directory. It checks that scene 295 produces six finite eight-component commands with either shoulder camera order. An unknown prompt must reach a stub for FLUX. The test uses stored reference images and does not measure task completion.
 
 ## Prepare the policy
 
-Read the [model license](../build/LICENSE.md) and [notices](../THIRD_PARTY_NOTICES.md). Use the Hugging Face Hub CLI in a clean virtual environment. The base encoder files need network access during the build. If access requires authentication, pass a Hugging Face read token via the BuildKit secret hf_token. Never put tokens in the build context.
+Read the [model license](../build/LICENSE.md) and [notices](../THIRD_PARTY_NOTICES.md). Use the Hugging Face Hub CLI in a clean virtual environment. Obtain access to the [base encoders](https://huggingface.co/black-forest-labs/flux-3-action-base) and authenticate with `hf auth login` outside the repository. The commands below stage about 18.5 GB of model files. Allow additional disk space for Docker layers and the build context. Never put tokens in the build context.
 
 ```sh
 python3 -m pip install huggingface_hub
-hf download simxrtech/flux-3-action-droid-molmospaces-pick-place-200 --local-dir checkpoint
+hf download simxrtech/flux-3-action-droid-molmospaces-pick-place-200 --revision 84592f175512feac3604ccaa35ea29fbae43cc71 --local-dir checkpoint
+hf download black-forest-labs/flux-3-action-base --revision 62878e2925e59b7a89ec14463ce89932624c490d --include 'text_encoder/*' 'video_vae.safetensors' --local-dir encoders
+sha256sum -c build/encoders.sha256
 python3 build/verify.py
-docker build --platform linux/amd64 -t sim-xr-rc10 .
+docker build --platform linux/amd64 -t sim-xr-rc10:source .
 ```
 
-The build checks the policy and configuration hashes. It retrieves the upstream FLUX Action code and shared encoders at pinned revisions. We have verified the exported policy files and controller hashes. A fresh end-to-end Docker build, GPU inference and independent score reproduction remain unverified.
+The build fetches a pinned FLUX Action commit and copies the staged model files into the image. Our Linux amd64 build used the standard Docker cache with `DOCKER_BUILDKIT=0` and produced `sim-xr-rc10:source` (local image ID `12f15b05bd72`). We downloaded the public Sim XR checkpoint and staged the base encoders from a local Hugging Face cache. Hash checks passed for all 602 controller files, the three encoder weight files, `model.safetensors` and `config.json`.
 
-## Test in simulation
+## Check the offline server
 
-On a Linux host with the NVIDIA container runtime, check whether the server initializes offline.
+On Linux with NVIDIA Container Toolkit, run the following command. Set `DOCKER_SUDO=1` if Docker requires non-interactive sudo.
 
 ```sh
-docker run --rm --gpus all --network none sim-xr-rc10
+bash build/check_gpu.sh sim-xr-rc10:source
 ```
 
-This starts a policy server on port 8000 inside the container. Stop it after initialization. For an evaluation, run the server and a compatible [Positronic](https://github.com/Positronic-Robotics/positronic) simulation client on the same isolated network. Provide wrist and two exterior camera views, robot state and the instruction. Record the task, initial state, selected controller, any fallback, terminal score and errors for every episode. A successful startup alone does not reproduce the competition score. The competition's hidden scenes and grading service are separate.
+The script runs the policy with `--network none`. On an NVIDIA L40S, both WebSocket sessions over container loopback passed the checkpoint and camera mapping checks. With static observations, the candle controller returned a finite 6 × 8 action array and the FLUX fallback returned a finite 32 × 8 array.
+
+## Score one simulation episode
+
+Use a working [MolmoSpaces](https://github.com/allenai/molmospaces/tree/67acef9a17bb8212a18aadfc8f62ff6171d84891) installation with its benchmark assets and [Positronic simulator](https://github.com/Positronic-Robotics/positronic/tree/52720c70930245c5b4c68529d1cb8f2031aa1912/positronic/simulator). The simulator runs on the host. Point the variables below at your installation. The policy stays offline and receives only the instruction, three images, joint positions and gripper state.
+
+```sh
+export MOLMO_PYTHON=/path/to/molmospaces/.venv/bin/python
+export MLSPACES_ASSETS_DIR=/path/to/molmospaces/assets
+export MLSPACES_CACHE_DIR=/path/to/molmospaces/cache
+SIM=/path/to/positronic/simulator
+export PYTHONPATH="$SIM/env_server:$SIM/molmo_spaces"
+export MUJOCO_GL=egl
+bash build/check_gpu.sh sim-xr-rc10:source --score
+```
+
+The [client](../build/score_candle.py) resets FrankaPickHardBench episode 295, “pick up the cream candle.” It uses a 20-second horizon, a 66 ms simulator step, 15 Hz commands and a two-step response delay. The simulator supplies the terminal success flag under `strict_v1`. Exit code 2 means no terminal success or at least one arm refusal. This known scene is part of the controller references. It does not test generalization or reproduce the competition leaderboard.
+
+**Local result.** The same offline image completed episode 295 with `done=true` and `success=true` after 158 steps, 7 policy requests and 0 arm refusals. MolmoSpaces warned that Objaverse data `20260131` is newer than the benchmark version `20251016_from_20250610` and may contain different assets. This run did not re-evaluate the 86.79% public score.
 
 The red mug training comparison used a separate experimental fine-tune and held-out starting positions. This release covers the submitted hybrid policy. The CPU camera example only detects the marker.

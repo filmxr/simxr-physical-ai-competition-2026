@@ -16,3 +16,10 @@
 **/.DS_Store
 **/._*
 **/__pycache__
+
+!encoders/
+!encoders/video_vae.safetensors
+!encoders/text_encoder/
+!encoders/text_encoder/**
+**/.cache
+**/._*
