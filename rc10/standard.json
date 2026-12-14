@@ -1,0 +1,226 @@
+[
+  {
+    "kind": "pick",
+    "prompt": "pick up the cream candle."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the red apple."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the ladle."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the album."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the potato and place it on the bowl."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the smooth light blue dolphin."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the micrometer."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the wheel."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the tissue and place it on the bowl."
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the rubiks cube in front of the bowl"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the rubiks cube behind the bowl"
+  },
+  {
+    "kind": "mug",
+    "prompt": "Put the red mug upright so that the opening is facing upwards."
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the rubiks cube to the left of the bowl"
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the white mug and place it on the bowl."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the towel and place it on the bowl."
+  },
+  {
+    "kind": "pick",
+    "prompt": "Pick up the orange cylindrical medicine bottle with label and place it next to the octagonal translucent soap bottle"
+  },
+  {
+    "kind": "pick",
+    "prompt": "Pick up the blue patterned cat and place it next to the gold pump bottle"
+  },
+  {
+    "kind": "pick",
+    "prompt": "Pick up the smooth brown chicken egg and place it next to the transparent soap bottle with bronze pump"
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the cup and place it on the container."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the metal component and place it on the metal tin."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the candle and place it on the gray bowl."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the metallic multi-tool."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the fork."
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the computer mouse on the keyboard"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the whiteboard marker in the mug"
+  },
+  {
+    "kind": "pick",
+    "prompt": "close the dresser."
+  },
+  {
+    "kind": "pick",
+    "prompt": "open the dresser."
+  },
+  {
+    "kind": "pick",
+    "prompt": "open the drawer."
+  },
+  {
+    "kind": "pick",
+    "prompt": "open the wooden table."
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the canned food in the grey bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the red BBQ sauce bottles in the grey bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the metal spoon that's in the wooden bowl in the mug"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the wooden spatula in the bowl"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the fork and spoon in the ceramicmug"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put all the cubes and blocks in the bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the electronic devices in the grey bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put all the red things in the grey bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put away the snacks in the bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put all white objects and yellow objects in the grey bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Stack the rubiks cubes in a tower"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Stack the blocks into a tower"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put all the small plastic bottles in the square pail"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the recyclable cartons in the grey bin"
+  },
+  {
+    "kind": "pick",
+    "prompt": "Pick up the red white striped teacup and place it in or on the purple ceramic bowl"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put three (3) fruits on the plate"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put two (2) mugs on the wire shelf"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Stand the jug upright"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put all the green fruit on the plate"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Take the keyboard out of the bin and put it on the table"
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the bottle and place it on the bowl."
+  },
+  {
+    "kind": "pick",
+    "prompt": "pick up the futuristic black key and place it on the tin."
+  },
+  {
+    "kind": "cube",
+    "prompt": "Sort the sauce condiments into the grey bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Pack canned foods into the bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the red dishware in the grey bin"
+  },
+  {
+    "kind": "cube",
+    "prompt": "Put the white mug in the center of the table."
+  },
+  {
+    "kind": "pick",
+    "prompt": "Pick up the blue birthday card with fox and rabbit and place it in or on the green ashtray"
+  }
+]

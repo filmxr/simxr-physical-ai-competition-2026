@@ -1,0 +1,53 @@
+# Sim XR · Physical AI Competition 2026
+
+**#1 on the public simulation leaderboard on December 14, 2026** · **86.79%** · 182.25 of 210 points, including partial credit.
+
+[![Watch the Sim XR Physical AI Competition film on YouTube](docs/video.jpg)](https://youtu.be/qfldn28fgSk)
+
+[Watch on YouTube · 4 min 30 sec](https://youtu.be/qfldn28fgSk) · [Read the illustrated technical write-up](docs/index.md) · [Competition leaderboard](https://competition.phail.ai/#leaderboard) · [Replay our submission](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=676bbeae44b93346)
+
+We used Astra to write a camera-based Python controller to teach FLUX.3 Action to stand a red mug upright. We recorded 30 successful demonstrations and trained the model to imitate them. On the same 20 new simulated starts, the model succeeded twice. Its teacher succeeded 16 times.
+
+We kept the teacher. Our offline system uses the instruction and camera views to choose a specialist or FLUX. If a specialist stalls, FLUX can take over. The language model helped us write code during development.
+
+![How a camera-based controller hands control back to FLUX](docs/router.jpg)
+
+## Try the wrist camera example
+
+The example uses a frame from a local RoboLab simulation. It runs the red mask and base-marker detection from [the submitted controller layer](rc10/mug_router.py) on a CPU. It looks for a light disc surrounded by red and rejects ambiguous detections. The output is a pixel coordinate. Scoring a full grasp requires a simulator rollout.
+
+With Python 3.12, run these commands from the repository root in a fresh virtual environment.
+
+```sh
+python -m pip install -r requirements.txt
+python examples/mug_vision.py
+```
+
+Expected marker center in the included 1280 × 720 frame, measured from the top left, is **(673.84, 491.17)** pixels.
+
+## Inspect the results
+
+Run `python results/scores.py` to sum [the reported subset points](results/public.csv). The public comparison covers two simulators. Each contributed 105 points.
+
+| Entry | Points | Public score |
+| --- | ---: | ---: |
+| [Fine-tuned FLUX](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=3678d33678561) | 122.37 | 58.27% |
+| [RC10](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=676bbeae44b93346) | 182.25 | 86.79% |
+
+The [local mug comparison](results/mug.csv) uses separate test starts. Empty cells indicate unreported comparisons. The hardware finale and hidden tasks are separate stages of the competition.
+
+## Reproduction status
+
+The [rebuild guide](docs/reproduction.md) explains how to verify the 602 controller files, download the [Sim XR FLUX checkpoint](https://huggingface.co/simxrtech/flux-3-action-droid-molmospaces-pick-place-200) and build with the [root Dockerfile](Dockerfile). Start with [routing logic](rc10/standard_router.py), the [mug controller](rc10/mug_router.py) and [camera calibration](runtime/mug/vision.py).
+
+We checked the controller files and model weights against our submitted image. A clean GPU build and independent scored evaluation remain unverified.
+
+## License
+
+Our controller code is available under [Apache 2.0](LICENSE). The fine-tuned model has a [separate license](build/LICENSE.md). See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Authors
+
+Georgy Molodtsov, Mikhail Kats and Mikhail Mokrushin · Sim XR
+
+The robot evaluations in this work ran on the Positronic Robotics platform (https://positronic.ro).

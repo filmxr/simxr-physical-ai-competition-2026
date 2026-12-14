@@ -1,0 +1,5 @@
+method,matched_successes,matched_trials,fresh_successes,fresh_trials
+Parent FLUX,1,20,2,20
+FLUX + 1000 steps,1,20,,
+FLUX + 2000 steps,2,20,0,20
+Camera controller,16,20,,

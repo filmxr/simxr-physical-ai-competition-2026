@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+unset FLUX_POLICY_REVISION FLUX_POLICY_SUBFOLDER
+export PYTHONPATH=/opt/astra-lab/vendor:${PYTHONPATH:-}
+exec /opt/flux-action/.venv/bin/python /opt/astra-lab/sprint.py "$@"

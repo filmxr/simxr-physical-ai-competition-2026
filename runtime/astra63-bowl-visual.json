@@ -1,0 +1,27 @@
+{
+  "bowl_color_rgba": [0.48, 0.03, 0.06, 1.0],
+  "bowl_inner_radius_m": 0.065,
+  "bowl_height_m": 0.055,
+  "handle_visible": false,
+  "blocks": [
+    {
+      "label": "teal block",
+      "color_rgba": [0.05, 0.48, 0.4, 1.0],
+      "side_m": 0.035
+    },
+    {
+      "label": "purple block",
+      "color_rgba": [0.22, 0.05, 0.35, 1.0],
+      "side_m": 0.035
+    }
+  ],
+  "evidence": "The exterior views show a dark red or burgundy bowl with a rounded profile and no visible handle. Wrist views provide the clearest evidence of a teal-green cube and a dark purple cube. A third reddish or burgundy cube is visible near the bowl, so another target combination involving that cube is plausible. Lighting and shadows make the purple appear nearly black or navy in some views. Dimensions are rough visual estimates using the gripper as a scale reference, without camera calibration.",
+  "confidence": {
+    "bowl_color": "high",
+    "bowl_dimensions": "low",
+    "handle_visibility": "high",
+    "block_colors": "high",
+    "block_dimensions": "low",
+    "target_pair": "medium"
+  }
+}

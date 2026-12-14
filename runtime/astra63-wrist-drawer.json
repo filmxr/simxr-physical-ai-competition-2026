@@ -1,0 +1,11 @@
+{
+  "tcp_z_m": 1.27,
+  "viewpoints": [[0.0, 0.035], [0.045, 0.055], [-0.045, 0.055]],
+  "camera_bootstrap_radius_m": 0.075,
+  "maximum_pixel_projection_error": 30,
+  "wait_steps": 6,
+  "confirm_min_red_pixels": 80,
+  "minimum_interior_margin_m": 0.0275,
+  "decision_rule": "Raise vertically, retain top-down orientation, then visit TCP offsets relative to drop goal. After settling, project expected cube center at z=1.0505 using calibrated wrist extrinsics and FK. Accept a red component meeting pixel count, projection error and metric radius thresholds whose back-projected center lies inside the visually estimated drawer interior by the required margin in two consecutive frames. Stop on confirmation. Otherwise abstain after three views and inhibit closing. Use only calibrated vision and proprioception.",
+  "status": "proposed_unvalidated"
+}

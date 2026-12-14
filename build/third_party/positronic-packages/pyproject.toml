@@ -1,0 +1,371 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "positronic"
+version = "0.4.11"
+description = "Positronic robotics project"
+requires-python = ">=3.11, <3.14"
+readme = { file = "README.md", content-type = "text/markdown" }
+license = { file = "LICENSE" }
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+]
+dependencies = [
+    "av",
+    "coloredlogs>=15.0.1",
+    "configuronic>=0.7.0",
+    "cvxopt",
+    "dearpygui; platform_machine != 'aarch64'",
+    "fastapi",
+    "starlette>=1.0.0",
+    "jinja2",
+    "fire",
+    # The server side of the gRPC wire, one of the two transports `positronic.offboard` serves.
+    "grpcio",
+    "httpx",
+    "msgpack",
+    "msgpack-numpy==0.4.8",
+    "mujoco",
+    "numpy",
+    "opencv-python-headless",
+    "opentelemetry-api>=1.42",  # no-op span surface; the SDK ships in the `telemetry` extra
+    # openpi-client: optional, see [project.optional-dependencies] openpi
+    "plotly>=6.5.0",
+    "pos3>=0.5.0",
+    # The platform's wire contract, which `positronic eval run --policy-image` and
+    # `positronic account` speak. A workspace member in a clone (see [tool.uv.sources]); a released
+    # `positronic` resolves it from the index, so the client is published first
+    # (.github/workflows/release.yaml). Pinned exactly, because that package guarantees no
+    # backwards compatibility: a floating requirement would let a fresh install of THIS release
+    # resolve a contract it was never built against.
+    "positronic-platform-client==0.47.32",
+    # The client side of every wire and the facts both ends share. A workspace member in a clone;
+    # a released `positronic` resolves it from the index, so it is published first, and it is pinned
+    # exactly for the same reason the client is (wire/README.md).
+    "positronic-wire[websocket,grpc]==0.12.4",
+    "positronic-model-server[websocket,grpc]==0.3.9",
+    # The words an attended rollout records, which the rollouts viewer colours and counts.
+    "positronic-eval-vocabulary==0.7.5",
+    # The public evals that `positronic eval run` runs here, and the episode lists the MolmoSpaces sim server
+    # reads. A workspace member in a clone; pinned exactly for the same reason the client is.
+    "positronic-evals==0.2.15",
+    "psutil",  # `positronic-dataset-viewer` enumerates local interfaces to name a wildcard bind's addresses
+    "pyarrow",
+    "pydantic",
+    "pyturbojpeg<2",
+    "pyyaml",
+    "rerun-sdk==0.30.0",
+    "ruckig",
+    "scipy",
+    "uvicorn[standard]>=0.35",
+    "websockets>=15.0.1",
+    "zmq",  # TODO: move to gr00t vendor optional dep
+]
+
+[project.scripts]
+positronic="positronic.cli:_internal_main"
+positronic-dataset-viewer="positronic.dataset_viewer.web_app:_internal_main"
+positronic-inference="positronic.inference:_internal_main"
+positronic-data-collection="positronic.data_collection:_internal_main"
+# The one engagement command, kept in the engagement's own directory (positronic/cli/tests/test_vocabulary.py).
+competition-enter="positronic.cli.examples.nebius_competition.enter:main"
+
+
+[project.optional-dependencies]
+openpi = [
+    "openpi-client",  # TODO: replace with positronic-native WebSocket client using positronic.utils.serialization
+]
+hardware = [
+    "feetech-servo-sdk", # for feetech motors
+    # "kortex_api; sys_platform == 'linux'",  # Kinova: disabled, artifactory.kinovaapps.com is unreliable
+    "linuxpy",  # For Linux video capture
+    "placo",
+    "pyaudio; sys_platform == 'linux'",  # For SoundSystem
+    "pymodbus",  # For grippers
+    "pyserial", # For grippers
+    # ZED camera support. Named per architecture, because the name on the index is a different package: an
+    # architecture that Stereolabs ships no wheel for must resolve to nothing, not to that one.
+    "pyzed; sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
+]
+# The Franka arm, apart from `hardware`, because `positronic-franka` ships no wheel: it builds against a
+# libfranka that the machine must already carry. A station with no Franka installs `hardware` without it.
+franka = [
+    "positronic-franka>=0.12.2; sys_platform == 'linux'",
+]
+# The MuJoCo scene builder (`simulator/mujoco/scene_builder.py`). It is not in the core: on Linux, `robosuite`
+# needs `pynput`, which needs `evdev`, and `evdev` ships no wheel, so its build needs a C compiler.
+scenes = [
+    "robosuite",
+]
+lerobot_0_3_3 = [
+    "lerobot==0.3.3",
+    "timm",
+    "torch",
+]
+lerobot = [
+    "lerobot[smolvla]==0.4.3",
+    "torch",
+]
+molmoact2 = [
+    "transformers>=5.3,<6",
+    "torch",
+    "torchvision",
+    "accelerate",
+    "pillow",
+    "einops",
+    "requests",
+    "protobuf",
+    "sentencepiece",
+]
+dreamzero = [
+    "huggingface-hub",
+]
+lance = [
+    "pylance",
+]
+yam = [
+    "i2rt",  # i2rt YAM arm: joint-space position-PD + gravity-comp over CAN; not on PyPI, see [tool.uv.sources]
+]
+telemetry = [
+    # Recording telemetry only: the OTel SDK + exporter that write the span sidecars, and the
+    # machine-load sampler's probes.
+    "nvidia-ml-py",
+    "opentelemetry-exporter-otlp-json-file>=0.65b0",
+    "opentelemetry-sdk>=1.42",
+]
+llm = [
+    "pillow",
+    "pydantic-ai-slim>=1.107.1,<2",
+]
+llm-openai = ["positronic[llm]", "pydantic-ai-slim[openai]"]
+llm-anthropic = ["positronic[llm]", "pydantic-ai-slim[anthropic]"]
+llm-google = ["positronic[llm]", "pydantic-ai-slim[google]"]
+# Dream-1 of Dream Labs (`positronic/vendors/dream`). Its server reads the trace id of a reply off a private part of
+# the client, so the version is pinned. The client has no release older than `exclude-newer`, so it has a date of its
+# own below. The client wheel also carries `shared.faceblur`, the face blurrer that the server runs.
+dream = ["dreamlabs-client==1.0.9"]
+
+# A dependency group rather than an extra, so `uv run` and `uv sync` include it without being asked.
+# An extra has to be named on every invocation, and one command that forgets uninstalls the tools the
+# next one needs. Exclude it with `--no-dev` where an image must stay lean.
+# `pre-commit` is absent deliberately: the git hook it installs must survive a sync that does not name
+# it, so it is a uv tool (`uv tool install pre-commit`), outside this venv.
+[dependency-groups]
+dev = [
+    "ruff",
+    "basedpyright",
+    "pybind11-stubgen",  # regenerates stubs/mujoco (utilities/generate_mujoco_stubs.py)
+    "ipython",
+    "jupyter",
+    "opencv-python",
+    "coverage",
+    "pytest-cov",
+    "pytest-asyncio",
+    "pytest-timeout",
+    "pytest-xdist",
+    "pytest",
+    "rerun-sdk[notebook]",
+    "cryptography",  # the server's certificate tests read the certificate itself
+    "positronic[telemetry]",  # the telemetry tests exercise the SDK and the samplers
+    "positronic[scenes]",  # the type check reads the scene builder's imports
+]
+
+[tool.uv.workspace]
+# Each member builds an independently installable distribution.
+members = ["client", "evals", "wire", "model_server", "vocabulary"]
+
+[tool.uv]
+# lerobot_0_3_3 extra pulls in lerobot==0.3.3 which declares rerun-sdk<0.23,
+# but our usage of lerobot doesn't need rerun — override to unblock resolution.
+override-dependencies = ["rerun-sdk==0.30.0"]
+# cmake 4.3.1 is missing x86_64 Linux wheels on PyPI.
+# numpy 2.5 outpaces numba: robosuite pulls in numba, whose newest release still caps numpy<2.5,
+# so an unconstrained resolve (e.g. `uv pip install .`, which has no lockfile to pin numpy) floats
+# numpy to 2.5 and backtracks numba to 0.53.1 -> llvmlite 0.36.0, which has no cp312/cp313 wheels
+# and fails to build. Cap numpy until numba supports 2.5; the full lock already sits at 2.3.5.
+constraint-dependencies = ["cmake<4.3", "numpy<2.5"]
+# ruckig is source-only and its build backend is unpinned (`scikit-build-core`). ruckig 0.15.3's
+# `[tool.scikit-build] cmake.targets` is rejected by scikit-build-core>=0.10 ("Use build.targets
+# instead"), so a wider exclude-newer that admits 0.10+ into the isolated build env breaks the
+# wheel build. Constrain only the build backend, leaving runtime resolution untouched.
+build-constraint-dependencies = ["scikit-build-core<0.10"]
+# Pin third-party resolution to a fixed point in time. This serves two ends. First, reproducibility:
+# `uv sync --locked` resolves identically across machines and CI regardless of contributors' personal uv config,
+# and because `uv lock` reads this date the lockfile can never drift ahead of it. Second, supply-chain safety: it
+# holds third-party deps to at least ~1 week old, so a compromised release has time to be caught and yanked before
+# we would pick it up. That week-long buffer is also why bumping this date to roughly one week before today is
+# generally safe at any time; do it and re-run `uv lock` in the same commit to refresh deps. Our own packages
+# (exclude-newer-package below) are exempt so they always resolve to the latest release.
+exclude-newer = "2026-07-21T00:00:00Z"
+conflicts = [
+    [
+        {extra = "lerobot"},
+        {extra = "lerobot-0-3-3"},
+        {extra = "molmoact2"},
+        {extra = "yam"},
+    ],
+]
+
+[tool.uv.exclude-newer-package]
+# certifi 2026.10.23 removes the compromised eMudhra intermediate CAs.
+certifi = "2026-10-27T00:00:00Z"
+positronic = false
+configuronic = false
+pos3 = false
+positronic-franka = false
+# One week before the release of the pinned `dreamlabs-client`; no release of it is older than `exclude-newer`.
+dreamlabs-client = "2026-10-27T00:00:00Z"
+
+[tool.uv.sources]
+positronic-platform-client = { workspace = true }
+positronic-wire = { workspace = true }
+positronic-model-server = { workspace = true }
+positronic-eval-vocabulary = { workspace = true }
+positronic-evals = { workspace = true }
+# ZED SDK ships one ABI-specific wheel per CPython version; pick by interpreter.
+# `pyzed` links against the ZED SDK installed on the machine, so the wheel version must equal that SDK version.
+# The Jetson stations run JetPack 7 (L4T 39), which SDK 5.0 has no build for, so aarch64 takes SDK 5.4.
+pyzed = [
+    { url = "https://download.stereolabs.com/zedsdk/5.0/whl/linux_x86_64/pyzed-5.0-cp311-cp311-linux_x86_64.whl", marker = "python_full_version < '3.12' and platform_machine == 'x86_64'" },
+    { url = "https://download.stereolabs.com/zedsdk/5.0/whl/linux_x86_64/pyzed-5.0-cp312-cp312-linux_x86_64.whl", marker = "python_full_version >= '3.12' and python_full_version < '3.13' and platform_machine == 'x86_64'" },
+    { url = "https://download.stereolabs.com/zedsdk/5.0/whl/linux_x86_64/pyzed-5.0-cp313-cp313-linux_x86_64.whl", marker = "python_full_version >= '3.13' and platform_machine == 'x86_64'" },
+    { url = "https://download.stereolabs.com/zedsdk/5.4/whl/linux_aarch64/pyzed-5.4-cp311-cp311-linux_aarch64.whl", marker = "python_full_version < '3.12' and platform_machine == 'aarch64'" },
+    { url = "https://download.stereolabs.com/zedsdk/5.4/whl/linux_aarch64/pyzed-5.4-cp312-cp312-linux_aarch64.whl", marker = "python_full_version >= '3.12' and python_full_version < '3.13' and platform_machine == 'aarch64'" },
+    { url = "https://download.stereolabs.com/zedsdk/5.4/whl/linux_aarch64/pyzed-5.4-cp313-cp313-linux_aarch64.whl", marker = "python_full_version >= '3.13' and platform_machine == 'aarch64'" },
+]
+openpi-client = { git = "https://github.com/Positronic-Robotics/openpi.git", rev = "main-positronic", subdirectory = "packages/openpi-client" }
+i2rt = { git = "https://github.com/i2rt-robotics/i2rt.git", rev = "5d47b358bafb30c65e397f2ece506550a0db4594" }
+# Linux x86_64 takes the CUDA 12.8 build: the PyPI build has no Blackwell (sm_120) kernels.
+# The README install section states the driver that this build needs.
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+torchvision = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+# Search roots, not a list of suites, so a new `tests/` directory is collected without being registered
+testpaths = ["client", "evals", "model_server", "pimm", "positronic", "utilities", "vocabulary", "wire"]
+python_files = ["test_*.py", "*_test.py"]
+addopts = [
+    # The suite waits on spawned processes and sockets about as much as it computes, so it scales with cores.
+    # `-n0` puts it back in one process, which live logs and `--pdb` need.
+    "-n", "auto",
+    # Needs the `libero` extra and OSMesa; `libero-e2e.yaml` runs it by path, which `--ignore` allows.
+    "--ignore=positronic/simulator/libero/tests/test_e2e.py",
+]
+filterwarnings = [
+    "ignore:.*DISPLAY environment variable is missing:glfw.GLFWError",
+]
+markers = [
+    "endpoint: what a served endpoint must do. Runs in-process, or against the endpoint POSITRONIC_ENDPOINT_WIRE, _HOST and _PORT name",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["pimm", "platform_client", "positronic", "positronic_evals", "positronic_wire", "positronic_model_server"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["stubs"]  # generated from the mujoco binary modules; not ours to style
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "PLC0415",  # imports belong at the top of the file
+    "C90", # mccabe cyclomatic complexity (threshold below)
+]
+ignore = [
+    "E203",  # whitespace before ':'
+    "B019",  # Use of functools.lru_cache on methods - intentional for performance
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]  # Allow unused imports in __init__.py files
+"positronic/cfg/**" = ["PLC0415"]  # Configs defer hardware imports into their `@cfn.config` bodies
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+docstring-code-format = true
+preview = true
+skip-magic-trailing-comma = true
+
+[tool.basedpyright]
+# Grandfathered ratchet: every error present when this landed is captured in
+# .basedpyright/baseline.json; only NEW errors fail. Modules are strictened incrementally.
+typeCheckingMode = "standard"
+pythonVersion = "3.11"
+include = ["client", "evals", "model_server", "pimm", "positronic", "wire"]
+# mujoco ships no `.pyi` and re-exports from binary extension modules, so its whole API reads as
+# attribute errors without these. Regenerate with utilities/generate_mujoco_stubs.py.
+stubPath = "stubs"
+# vendors/* pull untyped ML libraries; they are typed per-vendor in a later pass.
+exclude = [
+    "**/.venv",
+    "**/node_modules",
+    "positronic/vendors",
+]
+# `exclude` only drops vendors as analysis roots; a checked module that imports them
+# still pulls their diagnostics. `ignore` suppresses those transitive vendor errors too.
+ignore = ["positronic/vendors"]
+
+# Isolated simulators import env_server modules directly from PYTHONPATH.
+[[tool.basedpyright.executionEnvironments]]
+root = "positronic/simulator/robolab"
+extraPaths = [".", "positronic/simulator/env_server"]
+
+[[tool.basedpyright.executionEnvironments]]
+root = "positronic/simulator/libero"
+extraPaths = [".", "positronic/simulator/env_server"]
+
+[[tool.basedpyright.executionEnvironments]]
+root = "positronic/simulator/molmo_spaces"
+extraPaths = [".", "positronic/simulator/env_server"]
+
+[[tool.basedpyright.executionEnvironments]]
+root = "positronic/simulator/amazon_abc"
+extraPaths = [".", "positronic/simulator/env_server", "positronic/drivers/gripper"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "positronic*",
+    "pimm*",
+]
+
+[tool.setuptools.package-data]
+# Include static assets and XML files needed at runtime
+positronic = [
+  "assets/**",
+  "drivers/**/*.xml",
+  "drivers/**/*.urdf",
+  "gui/static/**",
+  "dataset_viewer/static/**",
+  "dataset_viewer/templates/**",
+  "teleop/static/**",
+  # The launcher needs these dependency constraints in installed distributions too.
+  "simulator/molmo_spaces/molmo_constraints.txt",
+  "simulator/molmo_spaces/molmo_overrides.txt",
+  "simulator/amazon_abc/abc_constraints.txt",
+]
