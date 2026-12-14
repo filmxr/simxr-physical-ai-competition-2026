@@ -1,6 +1,14 @@
 # Rebuilding the Sim XR RC10 simulation policy
 
-The [submission](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=676bbeae44b93346) ran offline on Linux amd64. Its registry manifest digest was `sha256:eac289a709b0fb109e63a1bdb253777a4984289d490cc4c23aa030efb2f709ca`. The original image config was `sha256:b9e36dd5d287e7d6070eefc9b78eeff0f9b0b7da93cb361e44d2ab033878213f`. These identify the evaluated artifact. This source reconstruction can produce a different image digest.
+To reproduce [scored RC10 submission `676bbeae44b93346`](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=676bbeae44b93346), build the image from [commit `696d15ecb76b7455ccc3e4c3b333cf43d24f957a`](https://github.com/filmxr/simxr-physical-ai-competition-2026/commit/696d15ecb76b7455ccc3e4c3b333cf43d24f957a) using the root Dockerfile.
+
+The scored image’s registry manifest digest was `sha256:eac289a709b0fb109e63a1bdb253777a4984289d490cc4c23aa030efb2f709ca`. A rebuild may yield a different digest. The original image config was `sha256:b9e36dd5d287e7d6070eefc9b78eeff0f9b0b7da93cb361e44d2ab033878213f`. The submission ran offline on Linux amd64.
+
+In a fresh clone, check out the exact revision before running the verification and build commands below.
+
+```sh
+git checkout --detach 696d15ecb76b7455ccc3e4c3b333cf43d24f957a
+```
 
 ## Verify the code without a GPU
 

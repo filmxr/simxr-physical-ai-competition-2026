@@ -40,6 +40,10 @@ The [local mug comparison](results/mug.csv) uses separate test starts. Empty cel
 
 ## Reproduction status
 
+To reproduce [scored RC10 submission `676bbeae44b93346`](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=676bbeae44b93346), build the image from [commit `696d15ecb76b7455ccc3e4c3b333cf43d24f957a`](https://github.com/filmxr/simxr-physical-ai-competition-2026/commit/696d15ecb76b7455ccc3e4c3b333cf43d24f957a) using the root Dockerfile.
+
+The scored image’s registry manifest digest was `sha256:eac289a709b0fb109e63a1bdb253777a4984289d490cc4c23aa030efb2f709ca`. A rebuild may yield a different digest.
+
 The [rebuild guide](docs/reproduction.md) explains how to verify the 602 controller files, download the [Sim XR FLUX checkpoint](https://huggingface.co/simxrtech/flux-3-action-droid-molmospaces-pick-place-200) and build with the [root Dockerfile](Dockerfile). Start with [routing logic](rc10/standard_router.py), the [mug controller](rc10/mug_router.py) and [camera calibration](runtime/mug/vision.py).
 
 We built `sim-xr-rc10:source` from the root Dockerfile using the standard Docker cache. On an NVIDIA L40S, the policy passed both offline inference checks and completed known candle episode 295 under `strict_v1` in 158 steps with zero arm refusals. MolmoSpaces warned that Objaverse data `20260131` is newer than the benchmark assets. We did not re-evaluate the 86.79% leaderboard score.

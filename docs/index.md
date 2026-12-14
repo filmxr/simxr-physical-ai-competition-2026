@@ -102,7 +102,9 @@ Our next experiment would pair human corrections in VR with controller demonstra
 
 ## Reproduction status
 
-The public replays above identify the evaluated entries. A reproduction of the mug comparison needs the exact controller revision used to generate the demonstrations, the parent checkpoint, both fine-tunes, the start sets and the upright-success check. The [rebuild guide](reproduction.md) covers the submitted controller stack and the 200-demonstration FLUX checkpoint. A clean public build and scored rerun remain to be verified.
+The public replays above identify the evaluated entries. A reproduction of the mug comparison needs the exact controller revision used to generate the demonstrations, the parent checkpoint, both fine-tunes, the start sets and the upright-success check. The [rebuild guide](reproduction.md) covers the submitted controller stack and the 200-demonstration FLUX checkpoint.
+
+We built RC10 from source using the standard Docker cache and tested it offline on one known episode. The policy completed candle episode 295 under `strict_v1` in 158 steps with zero arm refusals. We did not repeat the full evaluation that produced the 86.79% leaderboard score.
 
 ## Acknowledgements
 
