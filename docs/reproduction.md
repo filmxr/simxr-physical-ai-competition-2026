@@ -1,5 +1,39 @@
 # Rebuilding the Sim XR RC10 simulation policy
 
+## Download the Docker archive
+
+The [RC10 Docker archive](https://github.com/filmxr/simxr-physical-ai-competition-2026/releases/tag/rc10-linux-amd64) includes the controller, DROID checkpoint and encoders. Read the [FLUX Kommunity License](https://github.com/filmxr/simxr-physical-ai-competition-2026/blob/696d15e/build/LICENSE.md) and [notices](https://github.com/filmxr/simxr-physical-ai-competition-2026/blob/696d15e/THIRD_PARTY_NOTICES.md) before downloading. This package is for non-commercial simulation research and evaluation.
+
+Run in an empty directory on Linux amd64 with Bash, curl, GNU coreutils and Docker. GitHub hosts the 21,950,208,000-byte tar in 11 parts. The script verifies each part and the assembled archive. Rerun it to resume at the last complete part. Allow about 75 GB of free space for download, loading and preparation.
+
+```sh
+curl -fL https://github.com/filmxr/simxr-physical-ai-competition-2026/releases/download/rc10-linux-amd64/download-rc10.sh -o download-rc10.sh
+bash download-rc10.sh &&
+  docker load -i sim-xr-rc10-linux-amd64.tar &&
+  test "$(docker image inspect -f '{{.Id}}' sim-xr-rc10:public-load)" = 'sha256:f867656475a4b40beeb4305175ec4d2133b8c02843e79afdc05549dfddc0e25d'
+```
+
+Archive SHA-256 `fd3a870fa02739c6099cde260ea6dc5dffe83452cf6fa6982b0d5d111cfd2023` · [SHA256SUMS](https://github.com/filmxr/simxr-physical-ai-competition-2026/releases/download/rc10-linux-amd64/SHA256SUMS) · [Part checksums](https://github.com/filmxr/simxr-physical-ai-competition-2026/releases/download/rc10-linux-amd64/PARTS.sha256)
+
+**First start requires internet access.** The launcher fetches 18 GPU packages directly from PyPI and verifies the hashes from the FLUX Action lockfile. Review the [NVIDIA terms](https://docs.nvidia.com/cuda/archive/12.8.1/eula/index.html) before installation. No Hugging Face login is needed.
+
+To prepare for offline use, run this once with network access using the local Docker builder. This installs dependencies without starting inference.
+
+```sh
+docker build --pull=false -t sim-xr-rc10:offline - <<'EOF'
+FROM sim-xr-rc10:public-load
+RUN /opt/rc10-launch --prepare-only
+EOF
+```
+
+Keep the prepared image local. Use `bash build/check_gpu.sh sim-xr-rc10:offline` from the source checkout for the offline check on an NVIDIA GPU with NVIDIA Container Toolkit. Without this preparation, each fresh container downloads the packages on first launch.
+
+The archive comes from `sim-xr-rc10:source` (image ID `sha256:12f15b05bd72706c34e871ff09756100a18ba122f3d50567b8e0146ce71daf9f`). We removed Git metadata, the build cache and GPU packages from the dependency layer and added a launcher. The public image ID identifies its Docker configuration. The scored submission used a different registry manifest. We checked the public package with `docker load`, the controller and weight checksums, and dependency installation. The GPU and episode results below apply to the source rebuild only.
+
+For the commands below, substitute `sim-xr-rc10:offline` wherever the GPU or scoring example uses `sim-xr-rc10:source`. The source build is optional.
+
+## Rebuild from source
+
 To reproduce [scored RC10 submission `676bbeae44b93346`](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=676bbeae44b93346), build the image from [commit `696d15ecb76b7455ccc3e4c3b333cf43d24f957a`](https://github.com/filmxr/simxr-physical-ai-competition-2026/commit/696d15ecb76b7455ccc3e4c3b333cf43d24f957a) using the root Dockerfile.
 
 The scored image’s registry manifest digest was `sha256:eac289a709b0fb109e63a1bdb253777a4984289d490cc4c23aa030efb2f709ca`. A rebuild may yield a different digest. The original image config was `sha256:b9e36dd5d287e7d6070eefc9b78eeff0f9b0b7da93cb361e44d2ab033878213f`. The submission ran offline on Linux amd64.

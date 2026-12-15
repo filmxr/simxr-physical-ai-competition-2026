@@ -38,6 +38,21 @@ Run `python results/scores.py` to sum [the reported subset points](results/publi
 
 The [local mug comparison](results/mug.csv) uses separate test starts. Empty cells indicate unreported comparisons. The hardware finale and hidden tasks are separate stages of the competition.
 
+## Download RC10 for Docker
+
+[Linux amd64 release](https://github.com/filmxr/simxr-physical-ai-competition-2026/releases/tag/rc10-linux-amd64) · [Download script](https://github.com/filmxr/simxr-physical-ai-competition-2026/releases/download/rc10-linux-amd64/download-rc10.sh) · [Checksums](https://github.com/filmxr/simxr-physical-ai-competition-2026/releases/download/rc10-linux-amd64/SHA256SUMS)
+
+This public package includes the controller, DROID checkpoint and encoders. It repackages the source rebuild and has a different image ID from the scored submission. Read the [FLUX license](build/LICENSE.md) and [notices](THIRD_PARTY_NOTICES.md) before downloading.
+
+```sh
+curl -fL https://github.com/filmxr/simxr-physical-ai-competition-2026/releases/download/rc10-linux-amd64/download-rc10.sh -o download-rc10.sh
+bash download-rc10.sh && docker load -i sim-xr-rc10-linux-amd64.tar
+```
+
+The script verifies and joins 11 parts into one 21.95 GB archive. SHA-256 `fd3a870fa02739c6099cde260ea6dc5dffe83452cf6fa6982b0d5d111cfd2023`.
+
+The loaded tag is `sim-xr-rc10:public-load`. Its first start downloads pinned GPU dependencies from PyPI. [Verify the image ID and prepare once for offline use](docs/reproduction.md#download-the-docker-archive).
+
 ## Reproduction status
 
 To reproduce [scored RC10 submission `676bbeae44b93346`](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=676bbeae44b93346), build the image from [commit `696d15ecb76b7455ccc3e4c3b333cf43d24f957a`](https://github.com/filmxr/simxr-physical-ai-competition-2026/commit/696d15ecb76b7455ccc3e4c3b333cf43d24f957a) using the root Dockerfile.
