@@ -8,8 +8,6 @@
 
 [Watch on YouTube · 4 min 30 sec](https://youtu.be/qfldn28fgSk) · [Read the illustrated technical write-up](docs/index.md) · [Competition leaderboard](https://competition.phail.ai/#leaderboard) · [Replay our submission](https://competition.phail.ai/replay?board=competition.sim_stage_2_v5&submission=676bbeae44b93346)
 
-[Compare six published approaches](docs/approaches.md) · [Two-page PDF with results and transfer hypotheses](docs/approaches.pdf)
-
 We used Astra to write a camera-based Python controller to teach FLUX.3 Action to stand a red mug upright. We recorded 30 successful demonstrations and trained the model to imitate them. On the same 20 new simulated starts, the model succeeded twice. Its teacher succeeded 16 times.
 
 We kept the teacher. Our offline system uses the instruction and camera views to choose a specialist or FLUX. If a specialist stalls, FLUX can take over. The language model helped us write code during development.
